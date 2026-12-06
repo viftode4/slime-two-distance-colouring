@@ -88,7 +88,7 @@ were also cut for 3, 4 and 5 colours (`tools/ball_graph.py`, `tools/edges_to_cnf
 |---|---|---|
 | 3 | R0.71: 2,293 points, 3,407 edges | R0.72: 2,368 points, 3,784 edges (a 209-point subset within radius 0.7171 is already not 3-colourable, `results/core-k3-R0.72.json`, checked below) |
 | 4 | R0.98: 4,195 points, 13,192 edges (62 s) | R1.0: 4,412 points, 14,711 edges (UNSAT with a DRAT proof checked by drat-trim and an LRAT replay, `results/cert-k4-R1.0/`) |
-| 5 | R1.2: 6,135 points, 26,738 edges (26 s) | none found yet: R1.3, R1.4 and R1.5 (7,083 to 8,988 points) gave no verdict in 400,000 conflicts or 600 s |
+| 5 | R1.2: 6,135 points, 26,738 edges (26 s) | none found yet: R1.3, R1.4 and R1.5 (7,083 to 8,988 points) gave no verdict in 400,000 conflicts or 600 s. Later, on a laptop: R1.3, R1.7, R2, R3 and the full carrier (7,083 to 29,726 points) also gave none in 2,400 s of one default cadical 2.1.2 seed each, five jobs sharing the machine (`results/calibration-k5-laptop.txt`) |
 | 6 | the 9,550-point prefix above (radius 1.559) | none found yet |
 
 Moving from 3 to 4 colours moved the radius of the first non-colourable ball from 0.72 to about 1.0. With 5 colours the time to a first SAT
@@ -130,7 +130,7 @@ example a thin window around a chosen pair.
 | file | use |
 |---|---|
 | `carrier/` | exact points, the three edge sets, coordinates as floats, counts |
-| `instances/` | DIMACS CNFs, xz-compressed (the full carrier is `carrier-full`) |
+| `instances/` | DIMACS CNFs, xz-compressed (the full carrier is `carrier-full`; `k5-R1.3` to `k5-R2.0` are the same balls for 5 colours) |
 | `solutions/` | verified colourings: ball-R1.45, ball-R1.5, prefixes of 9,500 and 9,550 points, the {1, sqrt 3} carrier |
 | `results/` | logs and raw tables: ladders, Actions test, ball-R1.6 seeds, calibration with 3 to 5 colours, the 27-vertex 4-chromatic subgraph, the checked proof for 4 colours on ball-R1.0 |
 | `tools/scan_pairs.py` | exact pairs at distance 1, sqrt 3, 2 from `points.json` |

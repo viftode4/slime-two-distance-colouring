@@ -2,6 +2,7 @@ name: solve
 # Free-compute portfolio on the open {1,2}-distance colouring balls: up to 20 shards x 4 cores, up to 5.3 h each.
 # Manual start:  gh workflow run solve.yml -R OWNER/REPO -f seconds=19000 -f max_shards=20
 # A short test:  gh workflow run solve.yml -R OWNER/REPO -f seconds=150 -f max_shards=1 -f instance=ball-R1.5
+# Several instances (lane g takes list[(g/6) mod N]):  -f instance=k5-R1.3,k5-R1.4,k5-R1.5,k5-R1.6,k5-R1.7,k5-R2.0 -f max_shards=9
 on:
   workflow_dispatch:
     inputs:
@@ -12,7 +13,7 @@ on:
         description: how many shards to run (1 to 20, four solver processes each)
         default: "20"
       instance:
-        description: force one instance name (for example ball-R1.5) instead of the lane table in tools/run_shard.sh
+        description: force one instance name (for example ball-R1.5) or a comma-separated list instead of the lane table in tools/run_shard.sh
         default: ""
 permissions:
   contents: read

@@ -1,0 +1,8 @@
+# k=5 calibration on a laptop (6 Dec 2026): one cadical 2.1.2 run per ball, default mode, --seed=1, -q, own time limit -t 2400, all five at once on one machine.
+# cadical exit codes: 10 = SAT (5-colourable), 20 = UNSAT (a non-5-colourable subgraph exists in the ball), 0 = no verdict within the limit.
+# b1.3 = ball R1.3 (35,415 variables), b1.7 (55,000), b2 (70,220), b3 (113,880), bfull = the whole carrier (29,726 points, 148,630 variables).
+b1.3 exit=0 wall=2400s
+b1.7 exit=0 wall=2400s
+b2 exit=0 wall=2400s
+b3 exit=0 wall=2400s
+bfull exit=0 wall=2400s
