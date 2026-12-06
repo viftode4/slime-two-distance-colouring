@@ -46,16 +46,25 @@ Ryzen 9 5900HS laptop, CaDiCaL 2.1.2 (the build shipped with the Lean 4 toolchai
 No instance has been shown UNSAT. Whether the full carrier is 6-colourable is not known.
 
 **Prefixes of the carrier.** `tools/ladder.py` sorts the carrier by distance from the origin and adds vertices in batches to one
-incremental CaDiCaL (1.9.5 through python-sat), keeping learned clauses. The prefix of 9,500 points (radius 1.5544) is 6-colourable, hence
-so is every smaller prefix; the colouring is in `solutions/prefix-9500.col` with the carrier index of each line in
-`solutions/prefix-9500.rank`, and `tools/check_prefix.py` confirms it (54,870 edges inside the prefix, none monochromatic). The effort is
-steep and erratic, not a clean exponential. Cumulative conflicts at the first SAT answer of a rung:
+incremental CaDiCaL (1.9.5 through python-sat), keeping learned clauses. The prefix of 9,550 points (radius 1.5590) is 6-colourable, hence
+so is every smaller prefix; the colouring is in `solutions/prefix-9550.col` with the carrier index of each line in
+`solutions/prefix-9550.rank`, and `tools/check_prefix.py` confirms it (55,260 edges inside the prefix, none monochromatic; the earlier
+9,500-point colouring is kept in `solutions/prefix-9500.*`). The next rung, 9,575 points (radius 1.5628), got no verdict after 6,000,002
+conflicts (2,866 s, 10,518,068 cumulative) and the ladder stopped there. That is a stalled solver, not a result: the rung is a superset of a
+satisfiable one and nothing says it is unsatisfiable. The effort is steep and erratic, not a clean exponential, and not even monotone in the
+prefix: the step-20 ladder needed 10.9 million cumulative conflicts to reach 9,240 points, while the step-25 ladder, started at 9,500
+with its own history, reached 9,550 in 4.5 million. Cumulative conflicts at the first SAT answer of a rung (logs in `results/`):
 
 | ladder | prefix (points) | conflicts | seconds for the rung |
 |---|---|---|---|
 | step 250, no triangle pin | 8,000 / 8,250 / 8,500 / 8,750 / 9,000 | 312 / 4,170 / 17,978 / 72,678 / 241,177 | 2.8 / 2.8 / 16.9 / 61.9 / 111 |
 | step 20, triangle pinned | 8,800 / 8,820 / 8,840 | 189,191 / 407,328 / 923,927 | 88 / 104 / 232 |
-| started at 9,500, triangle pinned | 9,500 | 600,030 | 282 |
+| step 20, triangle pinned, later rungs | 9,000 / 9,100 / 9,180 / 9,200 / 9,220 / 9,240 | 2,202,209 / 3,281,050 / 3,488,432 / 4,057,222 / 7,008,486 / 10,908,715 | 117 / 0.1 / 0.1 / 197 / 1,184 / 1,915 |
+| started at 9,500, step 25, triangle pinned | 9,500 / 9,525 / 9,550 | 600,030 / 3,620,539 / 4,518,066 | 282 / 929 / 342 |
+| same ladder, next rung | 9,575 | undecided at the 6,000,000 budget (10,518,068 cumulative) | 2,866 |
+
+The three step-20 rungs 9,200, 9,220 and 9,240 all sit at radius 1.5275: points at the same distance from the origin are added one batch at a
+time, and those rungs cost 0.6 to 3.9 million conflicts each, the same order as the stalled rung.
 
 **Local search.** `tools/fls.c` is a min-conflicts walk with a tabu list and an uphill-acceptance gate (without the gate it diverges).
 Calibration: on the same carrier with distances {1, sqrt 3} (334,459 edges) it finds a proper 6-colouring in about 0.1 s
@@ -83,7 +92,7 @@ ball-R2 3. The larger ball got closer than its own subball ball-R1.6, so size al
 |---|---|
 | `carrier/` | exact points, the three edge sets, coordinates as floats, counts |
 | `instances/` | DIMACS CNFs, xz-compressed (the full carrier is `carrier-full`) |
-| `solutions/` | verified colourings: ball-R1.45, ball-R1.5, prefix of 9,500 points, the {1, sqrt 3} carrier |
+| `solutions/` | verified colourings: ball-R1.45, ball-R1.5, prefixes of 9,500 and 9,550 points, the {1, sqrt 3} carrier |
 | `tools/scan_pairs.py` | exact pairs at distance 1, sqrt 3, 2 from `points.json` |
 | `tools/ball_graph.py` | induced ball of radius R around any centre as an edge list (a `.map` file gives the carrier indices) |
 | `tools/edges_to_cnf.py` | edge list to DIMACS for k colours with a pinned clique |
