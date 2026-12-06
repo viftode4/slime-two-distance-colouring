@@ -88,7 +88,7 @@ edges at best and 60 at the end.
 | `tools/fls.c` | focused local search: `gcc -O3 -march=native -o fls tools/fls.c`, usage in the header |
 | `tools/ladder.py` | incremental prefix ladder with CaDiCaL (needs `python-sat`) |
 | `tools/check_col.py`, `tools/check_prefix.py`, `tools/decode_sat.py` | independent checks and decoder |
-| `.github/workflows/solve.yml`, `tools/run_shard.sh` | optional: up to 20 shards of 4 cores on free GitHub Actions running a kissat and cadical portfolio on the open balls |
+| `.github/workflows/solve.yml`, `tools/run_shard.sh` | optional: up to 20 shards of 4 cores on free GitHub Actions running a kissat and cadical portfolio on the open balls (tested on ball-R1.5, see `results/`; the 20-shard run has not been launched) |
 
 ## Not tried
 

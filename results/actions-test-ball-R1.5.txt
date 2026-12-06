@@ -1,0 +1,12 @@
+GitHub Actions test of .github/workflows/solve.yml, run 47639431680, 6 Dec 2026 10:37 UTC.
+Inputs: seconds=150 max_shards=1 instance=ball-R1.5. One ubuntu-latest runner, four solver processes, solvers built from source in the job:
+  kissat  8af8e56f174b778aef3aa45af9f739b2a5f492c2
+  cadical e4d9bd93af444c6575a908a24da2c4130cb2a1c7
+lane  config                  result
+g0    kissat default seed 0   SAT after 54 s
+g1    kissat --unsat seed 1   time limit (150 s)
+g2    kissat --sat seed 2     SAT after 11 s
+g3    cadical default seed 3  SAT after 42 s
+The three SAT outputs were decoded with tools/decode_sat.py and checked with tools/check_col.py against the ball rebuilt by
+tools/ball_graph.py from carrier/ (8,988 points, 50,412 edges): 0 monochromatic edges each. ball-R1.5.cnf.xz is byte-identical
+to a fresh tools/edges_to_cnf.py conversion of that ball.
