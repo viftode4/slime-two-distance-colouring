@@ -6,7 +6,7 @@
 # Results in out/: <lane>.out (solver output, q mode: only the s- and v-lines), <lane>.exit (10 SAT, 20 UNSAT, 124 time limit).
 set -u
 SHARD=$1; LIMIT=$2; OVERRIDE=${3:-}
-MAXSHARD=${MAX_SHARDS:-20}
+MAXSHARD=${MAX_SHARDS:-20}   # optional guard when run by hand
 [ "$SHARD" -ge "$MAXSHARD" ] && { echo "shard $SHARD not requested (MAX_SHARDS=$MAXSHARD)"; exit 0; }
 mkdir -p out inst
 cfgs=("kissat:" "kissat:--unsat" "kissat:--sat" "cadical:" "cadical:--unsat" "cadical:--sat")

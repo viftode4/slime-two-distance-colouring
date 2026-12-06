@@ -1,6 +1,7 @@
 name: solve
-# Free-compute portfolio on the open {1,2}-distance colouring balls: 20 shards x 4 cores, up to 5.3 h each.
-# Manual start:  gh workflow run solve.yml -R OWNER/REPO -f seconds=19000
+# Free-compute portfolio on the open {1,2}-distance colouring balls: up to 20 shards x 4 cores, up to 5.3 h each.
+# Manual start:  gh workflow run solve.yml -R OWNER/REPO -f seconds=19000 -f max_shards=20
+# A short test:  gh workflow run solve.yml -R OWNER/REPO -f seconds=150 -f max_shards=1 -f instance=ball-R1.5
 on:
   workflow_dispatch:
     inputs:
@@ -8,29 +9,43 @@ on:
         description: time limit per solver process (seconds)
         default: "19000"
       max_shards:
-        description: how many of the 20 shards to run
+        description: how many shards to run (1 to 20, four solver processes each)
         default: "20"
       instance:
-        description: force one instance name (e.g. ball-R1.5) instead of the lane table
+        description: force one instance name (for example ball-R1.5) instead of the lane table in tools/run_shard.sh
         default: ""
+permissions:
+  contents: read
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+    steps:
+      - id: p
+        env:
+          MAX_SHARDS: ${{ inputs.max_shards }}
+        run: |
+          n=$MAX_SHARDS
+          if [ "$n" -gt 20 ]; then n=20; fi
+          if [ "$n" -lt 1 ]; then n=1; fi
+          python3 -c 'import json,sys; print("shards=" + json.dumps(list(range(int(sys.argv[1])))))' "$n" >> "$GITHUB_OUTPUT"
   solve:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     env:
       SHARD: ${{ matrix.shard }}
       LIMIT: ${{ inputs.seconds }}
-      MAX_SHARDS: ${{ inputs.max_shards }}
       INSTANCE: ${{ inputs.instance }}
     steps:
       - uses: actions/checkout@v4
       - name: build solvers
         run: |
-          if [ "$SHARD" -ge "$MAX_SHARDS" ]; then exit 0; fi
           mkdir -p solvers out
           git clone --depth 1 https://github.com/arminbiere/kissat.git /tmp/kissat
           git clone --depth 1 https://github.com/arminbiere/cadical.git /tmp/cadical
