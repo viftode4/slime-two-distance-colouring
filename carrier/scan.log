@@ -1,0 +1,14 @@
+points 29726 bbox [-5.04 -4.69] [4.07 5.45]
+  scanned 400/29726 1s
+  scanned 4400/29726 13s
+  scanned 8400/29726 24s
+  scanned 12400/29726 46s
+  scanned 16400/29726 56s
+  scanned 20400/29726 63s
+  scanned 24400/29726 71s
+  scanned 28400/29726 77s
+d=1: float-near 203916, exact 203907, avg degree 13.72
+d=sqrt3: float-near 130572, exact 130552, avg degree 8.78
+d=2: float-near 63893, exact 63876, avg degree 4.30
+{1,2}: edges 267783, avg degree 18.02
+{1,sqrt3}: edges 334459, avg degree 22.50

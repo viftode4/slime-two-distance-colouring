@@ -1,0 +1,48 @@
+name: solve
+# Free-compute portfolio on the open {1,2}-distance colouring balls: 20 shards x 4 cores, up to 5.3 h each.
+# Manual start:  gh workflow run solve.yml -R OWNER/REPO -f seconds=19000
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: time limit per solver process (seconds)
+        default: "19000"
+      max_shards:
+        description: how many of the 20 shards to run
+        default: "20"
+      instance:
+        description: force one instance name (e.g. ball-R1.5) instead of the lane table
+        default: ""
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      SHARD: ${{ matrix.shard }}
+      LIMIT: ${{ inputs.seconds }}
+      MAX_SHARDS: ${{ inputs.max_shards }}
+      INSTANCE: ${{ inputs.instance }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: build solvers
+        run: |
+          if [ "$SHARD" -ge "$MAX_SHARDS" ]; then exit 0; fi
+          mkdir -p solvers out
+          git clone --depth 1 https://github.com/arminbiere/kissat.git /tmp/kissat
+          git clone --depth 1 https://github.com/arminbiere/cadical.git /tmp/cadical
+          (cd /tmp/kissat && ./configure >/dev/null && make -j4 >/dev/null 2>&1)
+          (cd /tmp/cadical && ./configure >/dev/null && make -j4 >/dev/null 2>&1)
+          cp /tmp/kissat/build/kissat solvers/kissat
+          cp /tmp/cadical/build/cadical solvers/cadical
+          (cd /tmp/kissat && echo "kissat $(git rev-parse HEAD)"; cd /tmp/cadical && echo "cadical $(git rev-parse HEAD)") | tee out/solver-commits.txt
+      - name: run shard
+        run: bash tools/run_shard.sh "$SHARD" "$LIMIT" "$INSTANCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
