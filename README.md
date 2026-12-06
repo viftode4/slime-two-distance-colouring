@@ -86,7 +86,7 @@ were also cut for 3, 4 and 5 colours (`tools/ball_graph.py`, `tools/edges_to_cnf
 
 | colours | largest ball found colourable | smallest ball found not colourable |
 |---|---|---|
-| 3 | R0.71: 2,293 points, 3,407 edges | R0.72: 2,368 points, 3,784 edges (solver answer, no proof kept) |
+| 3 | R0.71: 2,293 points, 3,407 edges | R0.72: 2,368 points, 3,784 edges (a 209-point subset within radius 0.7171 is already not 3-colourable, `results/core-k3-R0.72.json`, checked below) |
 | 4 | R0.98: 4,195 points, 13,192 edges (62 s) | R1.0: 4,412 points, 14,711 edges (UNSAT with a DRAT proof checked by drat-trim and an LRAT replay, `results/cert-k4-R1.0/`) |
 | 5 | R1.2: 6,135 points, 26,738 edges (26 s) | none found yet: R1.3, R1.4 and R1.5 (7,083 to 8,988 points) gave no verdict in 400,000 conflicts or 600 s |
 | 6 | the 9,550-point prefix above (radius 1.559) | none found yet |
@@ -98,7 +98,12 @@ answer was 0.14 s (R1.0), 1.1 s (R1.1) and 26 s (R1.2), and there was no answer 
 vertex, assumption cores from CaDiCaL (through python-sat), then deletion of the remaining vertices one by one in random order. With 3 colours
 it ends, on ball R0.9, at 27 vertices and 54 edges, every edge of length 1, diameter 1.62 (`results/core-k3.json`). A backtracking colourer written apart from
 the SAT code confirms that this subgraph is not 3-colourable, is 4-colourable, and becomes 3-colourable when any one of its 27 vertices is
-removed. With 4 colours on ball-R1.0 the first assumption core already had 777 of the 4,412 points; the minimisation was stopped unfinished.
+removed. Inside ball R0.72 the same procedure ends at 209 vertices and 478 edges, again all of length 1 (diameter 1.434, farthest point 0.7171 from the origin,
+`results/core-k3-R0.72.json`); so with 3 colours the first non-colourable ball has a radius in (0.71, 0.7171]. `tools/verify_core.py` rechecks a core
+without `core_min.py` or CaDiCaL: it recomputes the edges from the carrier coordinates (478 pairs at distance 1, none at distance 2, none within 1e-6 of a distance
+without being within 1e-9), shows by backtracking without any SAT solver that there is no 3-colouring, repeats that with Glucose4, and removes each vertex in turn to
+find a proper 3-colouring of the rest (209 of 209 vertices needed; 27 of 27 for the first core). The edges are float64 distances on exact carrier points, not exact arithmetic.
+With 4 colours on ball-R1.0 the first assumption core already had 777 of the 4,412 points; the minimisation was stopped unfinished.
 
 **Forced pairs.** `tools/forced_pairs.py` looks for a gadget instead of a witness. If some finite {1,2}-subgraph forced two points A and B
 to share a colour in every proper k-colouring, then, translating and rotating copies, so would every pair of points at distance |AB|, and a
@@ -133,6 +138,7 @@ example a thin window around a chosen pair.
 | `tools/edges_to_cnf.py` | edge list to DIMACS for k colours with a pinned clique |
 | `tools/fls.c` | focused local search: `gcc -O3 -march=native -o fls tools/fls.c`, usage in the header |
 | `tools/core_min.py` | deletion-minimal non-k-colourable subgraph of a ball (needs `python-sat`) |
+| `tools/verify_core.py` | recheck of a core by recomputed edges, a SAT-free backtracking colourer, Glucose4 and a vertex-by-vertex criticality test (needs `numpy`, optional `python-sat`) |
 | `tools/forced_pairs.py` | search for a pair of points forced to share a colour in every k-colouring of a ball (needs `python-sat`) |
 | `tools/ladder.py` | incremental prefix ladder with CaDiCaL (needs `python-sat`) |
 | `tools/check_col.py`, `tools/check_prefix.py`, `tools/decode_sat.py` | independent checks and decoder |
