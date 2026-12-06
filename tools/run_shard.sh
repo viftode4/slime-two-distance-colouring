@@ -25,7 +25,17 @@ for lane in 0 1 2 3; do
   (
     start=$(date +%s)
     timeout "$LIMIT" ./solvers/$solver -q $flag --seed=$g inst/$inst.cnf > out/$name.out 2> out/$name.err
-    echo "$? $(( $(date +%s) - start ))s" > out/$name.exit
+    rc=$?
+    echo "$rc $(( $(date +%s) - start ))s" > out/$name.exit
+    # An answer (10 SAT, 20 UNSAT) is told at once as an issue, because run logs and artifacts only show up when the shard ends hours later.
+    # One issue per instance and answer is enough; lanes that finish together may still make two.
+    if { [ "$rc" = 10 ] || [ "$rc" = 20 ]; } && [ -n "${GH_TOKEN:-}" ] && command -v gh >/dev/null 2>&1; then
+      t="decisive: $inst exit $rc"
+      if [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"$t\" in:title" --json number --jq length 2>/dev/null || echo 0)" = 0 ]; then
+        gh issue create -R "$GITHUB_REPOSITORY" --title "$t ($solver ${flag:-default}, lane $g, $(( $(date +%s) - start )) s)" \
+          --body "exit 10 = SAT, 20 = UNSAT. Lane $g of shard $SHARD, seed $g, run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The solver output is in artifact shard-$SHARD (file $name.out) once the shard ends." >/dev/null 2>&1 || true
+      fi
+    fi
   ) &
 done
 wait
