@@ -1,0 +1,23 @@
+# k=5 calibration on a Mac (6 Dec 2026): six balls x two modes, one cadical 2.1.2 run each (arm64 build from the release tag), --seed=41, nice 19,
+# own limit -t 3000 which CaDiCaL counts in REAL time, all twelve at once on an Apple M4 Max (16 cores) shared with other jobs.
+# The laptop was also asleep for part of the run: every run reports ~4,432 s of real time but only ~1,454 s of process time, so the limit ended them early.
+# Modes: --default and --unsat. exit 0 with result=none = no verdict (no SAT/UNSAT line). Instances: instances/k5-R1.3 ... k5-R2.0 (sha256 below match the xz files here).
+R1.3-default exit=0 result=none conflicts=6599311 process_seconds=1454.63
+R1.3-unsat exit=0 result=none conflicts=5704873 process_seconds=1453.91
+R1.4-default exit=0 result=none conflicts=6417602 process_seconds=1454.06
+R1.4-unsat exit=0 result=none conflicts=5903532 process_seconds=1454.47
+R1.5-default exit=0 result=none conflicts=8025414 process_seconds=1454.84
+R1.5-unsat exit=0 result=none conflicts=6887720 process_seconds=1454.31
+R1.6-default exit=0 result=none conflicts=6880239 process_seconds=1454.70
+R1.6-unsat exit=0 result=none conflicts=5514813 process_seconds=1454.90
+R1.7-default exit=0 result=none conflicts=7094563 process_seconds=1452.52
+R1.7-unsat exit=0 result=none conflicts=5636905 process_seconds=1455.52
+R2.0-default exit=0 result=none conflicts=9819165 process_seconds=1454.79
+R2.0-unsat exit=0 result=none conflicts=10736101 process_seconds=1452.94
+# input sha256 (of the decompressed CNFs):
+# d182d1a34971b7aadf5ca0c29f1a752e1deb01bff645acee4c225a75f7414f6b  k5-R1.3.cnf
+# 7baa3c4be6f199bdac5b589d7079a766f3bd3cd768aa8fa761e0eb9d607f06fd  k5-R1.4.cnf
+# 75889231cad7de623ff36e5e2854f7b6b91d62569daa44fa3b64dff3dc26e9d6  k5-R1.5.cnf
+# 78f1126c0d039d4496b2ffed108ad89a5e03515e48853f394f32e25bf6f754fc  k5-R1.6.cnf
+# bd344a3c4e672027a49da3ebbdbbd0e90c1456934a76d112e97dfd29227a95ca  k5-R1.7.cnf
+# 4c708aa8852adc936d4fb1279db432ec451036844a479812a702c78c4e4ff120  k5-R2.0.cnf
