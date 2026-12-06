@@ -1,0 +1,19 @@
+# Sixteen further single-seed runs of CaDiCaL 2.1.2 on instances/ball-R1.6.cnf.xz (10,014 points, 60,084 variables, 368,001 clauses), 6 Dec 2026.
+# None returned a verdict: every run stopped at its wall-clock limit (-t).
+# host                      seed  mode      limit_s  conflicts_at_stop
+Apple M4 Max (10 in parallel)  21  --sat     6300  23481150
+Apple M4 Max (10 in parallel)  22  --sat     6300  23594831
+Apple M4 Max (10 in parallel)  23  --sat     6300  23362114
+Apple M4 Max (10 in parallel)  24  --sat     6300  23655659
+Apple M4 Max (10 in parallel)  25  --default 6300  24133359
+Apple M4 Max (10 in parallel)  26  --default 6300  24385333
+Apple M4 Max (10 in parallel)  27  --default 6300  24041537
+Apple M4 Max (10 in parallel)  28  --unsat   6300  22959264
+Apple M4 Max (10 in parallel)  29  --unsat   6300  22736120
+Apple M4 Max (10 in parallel)  30  --unsat   6300  22647804
+Ryzen 9 5900HS (6 in parallel) 11  --sat     7000  12693141
+Ryzen 9 5900HS (6 in parallel) 12  --sat     7000  12665425
+Ryzen 9 5900HS (6 in parallel) 13  --sat     7000  12872263
+Ryzen 9 5900HS (6 in parallel) 14  --unsat   7000  12217825
+Ryzen 9 5900HS (6 in parallel) 15  --default 7000  12736112
+Ryzen 9 5900HS (6 in parallel) 16  --default 7000  12547017

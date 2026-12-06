@@ -1,0 +1,6 @@
+# tools/forced_pairs.py: is any pair of points of a k-colourable ball forced to have the same colour in every k-colouring?
+# 'complete' = the search ended by itself: every pair of points was separated by one of the colourings found, so no pair is forced equal in that ball.
+k  ball   points  colourings_found  solver_calls  seconds  outcome
+3  R0.70  2234    26                20            2.8      complete, no forced pair
+3  R0.71  2293    48                42            1.7      complete, no forced pair
+4  R0.95  3949    43                37            201.5    stopped by a 200 s limit, not complete; no forced pair found so far

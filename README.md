@@ -36,7 +36,7 @@ Ryzen 9 5900HS laptop, CaDiCaL 2.1.2 (the build shipped with the Lean 4 toolchai
 |---|---|---|---|---|---|
 | ball-R1.45 | 8,518 | 46,335 | 51,108 | 286,531 | SAT in 4.9 s (8,020 conflicts); `--unsat` mode 47 s; colouring in `solutions/` |
 | ball-R1.5 | 8,988 | 50,412 | 53,928 | 311,463 | SAT in 16.3 s (48,764 conflicts); `--unsat` mode no verdict in 3,300 s; colouring in `solutions/` |
-| ball-R1.6 | 10,014 | 59,664 | 60,084 | 368,001 | no verdict in 3,300 s |
+| ball-R1.6 | 10,014 | 59,664 | 60,084 | 368,001 | no verdict in 3,300 s, nor in 16 more single-seed runs of 6,300 to 7,000 s (below) |
 | ball-R1.7 | 11,000 | 68,004 | 66,000 | 419,027 | no verdict in 3,300 s |
 | ball-R2 | 14,044 | 96,367 | 84,264 | 592,249 | no verdict in 3,300 s |
 | ball-R2.5 | 18,653 | 140,848 | 111,918 | 863,744 | no verdict in 3,300 s |
@@ -76,6 +76,40 @@ edges at best and 60 at the end.
 On the larger balls (1,500 s per run, about 1.1 x 10^10 steps): ball-R1.6 best 12, 28 and 34 conflicting edges in three seeds, ball-R1.7 26 and 56,
 ball-R2 3. The larger ball got closer than its own subball ball-R1.6, so size alone does not order the difficulty of a single run.
 
+**More seeds on ball-R1.6.** Sixteen further single-seed CaDiCaL 2.1.2 runs on `instances/ball-R1.6.cnf.xz`, in the modes `--sat`, default and
+`--unsat`: ten on an Apple M4 Max (6,300 s each, 22.6 to 24.4 million conflicts) and six on the laptop (7,000 s each, 12.2 to 12.9 million
+conflicts). None returned a verdict (`results/ball-R1.6-seeds.txt`). The ball is still undecided, and these runs do not say which way it goes.
+
+**Calibration: the same balls with fewer colours.** An undecided 6-colouring says little without knowing where the threshold lies, so the balls
+were also cut for 3, 4 and 5 colours (`tools/ball_graph.py`, `tools/edges_to_cnf.py`, CaDiCaL defaults, one core; every run is in
+`results/calibration.txt`, and its seconds come from a shared host under heavy load, so they are good for orders of magnitude only):
+
+| colours | largest ball found colourable | smallest ball found not colourable |
+|---|---|---|
+| 3 | R0.71: 2,293 points, 3,407 edges | R0.72: 2,368 points, 3,784 edges (solver answer, no proof kept) |
+| 4 | R0.98: 4,195 points, 13,192 edges (62 s) | R1.0: 4,412 points, 14,711 edges (UNSAT with a DRAT proof checked by drat-trim and an LRAT replay, `results/cert-k4-R1.0/`) |
+| 5 | R1.2: 6,135 points, 26,738 edges (26 s) | none found yet: R1.3, R1.4 and R1.5 (7,083 to 8,988 points) gave no verdict in 400,000 conflicts or 600 s |
+| 6 | the 9,550-point prefix above (radius 1.559) | none found yet |
+
+Moving from 3 to 4 colours moved the radius of the first non-colourable ball from 0.72 to about 1.0. With 5 colours the time to a first SAT
+answer was 0.14 s (R1.0), 1.1 s (R1.1) and 26 s (R1.2), and there was no answer within the budgets at R1.3, R1.4 and R1.5.
+
+**Smallest obstructions.** `tools/core_min.py` extracts a deletion-minimal non-k-colourable subgraph from a ball: one selector variable per
+vertex, assumption cores from CaDiCaL (through python-sat), then deletion of the remaining vertices one by one in random order. With 3 colours
+it ends, on ball R0.9, at 27 vertices and 54 edges, every edge of length 1, diameter 1.62 (`results/core-k3.json`). A backtracking colourer written apart from
+the SAT code confirms that this subgraph is not 3-colourable, is 4-colourable, and becomes 3-colourable when any one of its 27 vertices is
+removed. With 4 colours on ball-R1.0 the first assumption core already had 777 of the 4,412 points; the minimisation was stopped unfinished.
+
+**Forced pairs.** `tools/forced_pairs.py` looks for a gadget instead of a witness. If some finite {1,2}-subgraph forced two points A and B
+to share a colour in every proper k-colouring, then, translating and rotating copies, so would every pair of points at distance |AB|, and a
+chain of copies with steps |AB| whose ends are at distance 1 would need k+1 colours (for any |AB|). The program keeps the partition of the
+points by colour agreement over the colourings found so far and asks the solver, with one assumption literal that switches on "A and B equal",
+for a colouring that separates two points of one class. In the 3-colourable balls R0.70 and R0.71 it ended by itself with no pair forced (26
+and 48 colourings, 20 and 42 solver calls). That covers balls of diameter at most 1.42 only: the unit rhombus, which does force its far corners
+(distance sqrt 3 = 1.73) to be equal in 3 colours, does not fit in one. A run on the 4-colourable ball R0.95 was stopped at 200 s before it
+finished (43 colourings, no pair forced so far); see `results/forced-pairs.txt`. A real gadget search needs another region than a ball, for
+example a thin window around a chosen pair.
+
 ## Checking answers
 
 * A colouring: decode the solver's `v` lines with `tools/decode_sat.py`, then `tools/check_col.py colours.txt N 6 edges...` re-checks it
@@ -93,10 +127,13 @@ ball-R2 3. The larger ball got closer than its own subball ball-R1.6, so size al
 | `carrier/` | exact points, the three edge sets, coordinates as floats, counts |
 | `instances/` | DIMACS CNFs, xz-compressed (the full carrier is `carrier-full`) |
 | `solutions/` | verified colourings: ball-R1.45, ball-R1.5, prefixes of 9,500 and 9,550 points, the {1, sqrt 3} carrier |
+| `results/` | logs and raw tables: ladders, Actions test, ball-R1.6 seeds, calibration with 3 to 5 colours, the 27-vertex 4-chromatic subgraph, the checked proof for 4 colours on ball-R1.0 |
 | `tools/scan_pairs.py` | exact pairs at distance 1, sqrt 3, 2 from `points.json` |
 | `tools/ball_graph.py` | induced ball of radius R around any centre as an edge list (a `.map` file gives the carrier indices) |
 | `tools/edges_to_cnf.py` | edge list to DIMACS for k colours with a pinned clique |
 | `tools/fls.c` | focused local search: `gcc -O3 -march=native -o fls tools/fls.c`, usage in the header |
+| `tools/core_min.py` | deletion-minimal non-k-colourable subgraph of a ball (needs `python-sat`) |
+| `tools/forced_pairs.py` | search for a pair of points forced to share a colour in every k-colouring of a ball (needs `python-sat`) |
 | `tools/ladder.py` | incremental prefix ladder with CaDiCaL (needs `python-sat`) |
 | `tools/check_col.py`, `tools/check_prefix.py`, `tools/decode_sat.py` | independent checks and decoder |
 | `.github/workflows/solve.yml`, `tools/run_shard.sh` | optional: up to 20 shards of 4 cores on free GitHub Actions running a kissat and cadical portfolio on the open balls (tested on ball-R1.5, see `results/`; the 20-shard run has not been launched) |
@@ -104,7 +141,8 @@ ball-R2 3. The larger ball got closer than its own subball ball-R1.6, so size al
 ## Not tried
 
 Cube-and-conquer on a ball, symmetry or lattice-quotient reductions, large-neighbourhood search around the conflicts of a stalled colouring,
-core extraction with vertex-selector assumptions to find a small non-colourable subgraph, other centres than the origin.
+other centres than the origin, regions that are not balls (windows around a segment, unions of rotated copies), the 20-shard Actions run on
+ball-R1.6 (the sixteen seeds above already used about 29 hours of core time without a verdict, so it needs a new reason first).
 
 ## Licence
 
