@@ -64,6 +64,8 @@ Calibration: on the same carrier with distances {1, sqrt 3} (334,459 edges) it f
 states had 33 to 125. A stalled search says nothing about satisfiability: on ball-R1.45 (which CaDiCaL solves in 5 s) one seed of the same
 program found a proper colouring after 2.6 x 10^7 steps (3.4 s), while another ran 3,300 s (2.4 x 10^10 steps) and ended with 3 conflicting
 edges at best and 60 at the end.
+On the larger balls (1,500 s per run, about 1.1 x 10^10 steps): ball-R1.6 best 12, 28 and 34 conflicting edges in three seeds, ball-R1.7 26 and 56,
+ball-R2 3. The larger ball got closer than its own subball ball-R1.6, so size alone does not order the difficulty of a single run.
 
 ## Checking answers
 
